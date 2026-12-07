@@ -3,7 +3,7 @@
 Nhóm: Lê Nhật Linh (cá nhân) · Máy: Google Colab Tesla T4 (GPU, fp16) · Adapter: live do cá nhân tự train
 Đường: LogiX · Model: Qwen/Qwen3-0.6B
 Repo: K5-L3A-Track3-Day21-LeNhatLinh-2A202603514-LoRASFT · Thành viên và đóng góp: xem `TEAM.md`
-Link adapter / GGUF: Google Drive (`MyDrive/Lab21_LoRASFT/` — `adapters/n21-lora` và `gguf/n21-*.gguf`; cần gắn link chia sẻ công khai) · Công cụ AI đã dùng: Antigravity (Gemini)
+Link adapter / GGUF: https://drive.google.com/drive/folders/1JGvrXjLuXzUClLU2_swvD7uxDp13fXOV?usp=sharing · Công cụ AI đã dùng: Antigravity (Gemini)
 
 ## 1 · Mask audit
 Ở chế độ `decision` trên mẫu `A-0002` (decision 3/4), chỉ quyết định cuối cùng của trợ lý (`<tool_call>...</tool_call><|im_end|>`, chiếm 37 / 1194 token = 3.1%) được tính loss, còn system prompt, schema tool, câu hỏi người dùng, các lượt trước và `<tool_response>` đều bị loại (`-100`). Kết quả tool tuyệt đối không mang loss vì đó là observation từ môi trường SQLite; train lên nó sẽ dạy model tự bịa kết quả thay vì gọi tool (ngược lại, `--mode everything` tính loss lên cả 1194 / 1194 token). Tách mỗi quyết định một dòng đảm bảo `prompt_alignment_ok = True` (inference prompt là prefix khớp text train), trong khi render cả trajectory chỉ khớp ở 1/4 lượt cuối.
@@ -33,4 +33,4 @@ Kết luận: LoRA SFT thắng áp đảo prompt tốt nhất của base (`few-s
 Export sang GGUF và lượng tử hoá `Q4_K_M` (giảm dung lượng ~3× từ 1198.2 MB xuống 396.7 MB) không làm mất điểm nào trên lát cắt 5 dev task (`pass^3 = 1.00`, `pass^1 = 1.00`, `format = 1.00`, `same_task_ids = True`). Chat template được nhúng nguyên vẹn trong file GGUF (`template_in_gguf = True`, `template_kwargs_sent = True`).
 
 ## 5 · Điều chúng tôi chưa chắc
-Bước 3 chấm trên lát cắt `--limit 30` / 60 dev tasks mỗi contract (`--batch 4` để tránh OOM trên T4), còn Bước 4 chấm trên lát cắt nhỏ `--limit 5` dev tasks (15 episodes/file, chỉ xuất `f16` và `Q4_K_M`, chưa chạy `Q8_0`), nên sai số lấy mẫu trên dev vẫn còn lớn hơn khi chấm full 60 task. Phép đo mới chạy với `k = 3`, một seed cố định (`21`), một cấu hình mặc định (chưa sweep rank/lr) trên dữ liệu synthetic LogiX-VN; ngoài ra link Google Drive chứa adapter và GGUF cần được bật chia sẻ công khai trước khi chốt nộp bài.
+Bước 3 chấm trên lát cắt `--limit 30` / 60 dev tasks mỗi contract (`--batch 4` để tránh OOM trên T4), còn Bước 4 chấm trên lát cắt nhỏ `--limit 5` dev tasks (15 episodes/file, chỉ xuất `f16` và `Q4_K_M`, chưa chạy `Q8_0`), nên sai số lấy mẫu trên dev vẫn còn lớn hơn khi chấm full 60 task. Phép đo mới chạy với `k = 3`, một seed cố định (`21`), một cấu hình mặc định (chưa sweep rank/lr) trên dữ liệu synthetic LogiX-VN.
